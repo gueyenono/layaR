@@ -11,10 +11,12 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
 - Notes about the maintainer's own machine (paths, Nix setup) are in `CLAUDE.local.md`, which
   is not committed.
 
-## State (2026-11-25)
+## State (2026-11-29)
 
 - **Latest release: v0.2.2** (2026-11-25, merge commit `eac116a` of PR #29). `main` is at
-  `0.2.2.9000`; `NEWS.md`'s development section is still empty. 0.2.2 fixes one bug: rlang
+  `0.2.2.9000` and, since PR #31 (2026-11-29), uses laya-onnx v0.5.6 on ort rc.15, which needs
+  Rust 1.92 (see "Upstream pins"); `NEWS.md`'s development section has both entries. A release
+  from here would be 0.2.3 or 0.3.0. 0.2.2 fixes one bug: rlang
   wasn't declared (PR #28). cli's `cli_abort()`/`cli_warn()`/`cli_inform()` need it but cli
   only suggests it, so on a fresh R `laya_download_model()` and every layaR error failed with
   "there is no package called 'rlang'". The new `install-check.yaml` (PR #27) found it, and
@@ -45,9 +47,7 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
 - **Open items:**
   - Public announcement (LinkedIn): nothing blocks it since 0.2.2.
   - Linux arm64 is untested.
-  - Upstream laya#1527, moving `laya-onnx` to ort rc.15: done. laya PR #1539 (chetanxrathore)
-    was merged and shipped in laya v0.5.6 (2026-11-27). Branch `ort-rc15` repins layaR to v0.5.6
-    (replacing draft PR #26) and needs `model-tests.yaml` on Windows and macOS before merging.
+  - Release the move to laya v0.5.6 / ort rc.15 (PR #31, merged 2026-11-29).
   - CRAN (next item).
 - **CRAN:** not submitted. The blocker (ORT downloaded at build time) is gone. What's left is
   plan §9.4 "Other CRAN checklist items" and Phase 7: vendoring (`rextendr::vendor_pkgs()`),
@@ -162,7 +162,8 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
     weights).
   - U2, `load-dynamic` (laya#1505): done.
   - U6, move `laya-onnx` to ort rc.15 (laya#1527): done in laya v0.5.6 (laya PR #1539, merged
-    and the issue closed 2026-11-27). layaR repins to v0.5.6 in branch `ort-rc15`.
+    and the issue closed 2026-11-27). layaR moved to v0.5.6 in PR #31 (2026-11-29), which
+    replaced draft PR #26 (closed).
   - U3–U5: not filed.
 
 ## CI (.github/workflows)
@@ -181,12 +182,17 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
     (three checkpoints on Windows and macOS) were made on `main` on 2026-11-22, so any branch
     can use them. After bumping a model cache key, run the workflow once on `main`
     (`--ref main`) so the new caches are shared too.
-  - The repo's caches total about 8 GB (2026-11-22), under GitHub's 10 GB limit. Over the limit,
-    GitHub evicts the least recently used caches. Model caches saved by a feature branch are
-    wasted space once the branch is deleted: find them with `gh cache list` and delete them with
-    `gh cache delete <id>`.
+  - Ubuntu has no shared model caches: a run on another branch downloads the models and saves
+    caches only that branch can use. Run it once on `main` if Ubuntu model tests become routine.
+  - The repo's caches must stay under GitHub's 10 GB limit. Over the limit, GitHub evicts the
+    least recently used caches. Caches saved by a feature branch or a PR's merge ref
+    (`refs/pull/N/merge`) are wasted space once it's merged: find them with
+    `gh cache list --json id,ref` and delete them with `gh cache delete <id>`. After PR #31
+    (2026-11-29) the repo was at 10.9 GB. Deleting every non-`main` cache brought it to 6.7 GB
+    (41 caches, all on `main`).
   - Last runs: 2026-11-22 on `main`, all green on Windows and macOS for every checkpoint (core
-    parity); 2026-11-24 on `test-ort-rc15`, every checkpoint with all parity cases on both, green.
+    parity); 2026-11-29 on `ort-rc15` (PR #31, laya v0.5.6), every checkpoint with all parity cases
+    on Ubuntu, Windows and macOS, green.
 - `install-check.yaml`: manual (`gh workflow run install-check.yaml [-f r-version=oldrel-1]`).
   It also runs on PRs that change the workflow file. On Windows and macOS it installs the
   r-universe *binary* (`type = "binary"`, no checkout, no Rust), downloads ORT and the
