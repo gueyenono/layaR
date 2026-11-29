@@ -3,7 +3,7 @@
 # runtime, before the first engine. By default the library is Microsoft's
 # official build, downloaded once from its NuGet package.
 
-# Keep in sync with the `ort` crate in src/rust/Cargo.toml: ort 2.0.0-rc.13
+# Keep in sync with the `ort` crate in src/rust/Cargo.toml: ort 2.0.0-rc.15
 # with api-27 needs ONNX Runtime >= 1.27. 1.28.0 is the version ort's own
 # prebuilt binaries used before layaR switched to load-dynamic.
 ort_version <- "1.28.0"

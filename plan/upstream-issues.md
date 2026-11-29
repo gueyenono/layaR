@@ -154,6 +154,12 @@ Debian packaging, Nix sandboxes) benefits too.
 
 **Posted 2026-11-22 as https://github.com/NandhaKishorM/laya/issues/1527.**
 
+**Done 2026-11-27:** fixed by laya PR #1539 (chetanxrathore; head `1786354`, merge commit
+`0c7e42e`), which ships in laya v0.5.6 (tag commit `309f865`). It adds
+`LayaOptions::environment`. layaR tested `1786354` with full parity on Linux, macOS and Windows
+(draft PR #26, results posted on #1539 on 2026-11-25). `laya-rust/` in v0.5.6 is identical to
+`1786354`. layaR repins to v0.5.6 in branch `ort-rc15`.
+
 ort rc.13 can't recover from a failed `load-dynamic` load (its `OnceLock` marks the slot
 initialized on error); fixed in pykeio/ort@0381990, released in rc.15 (not rc.14). `laya-onnx`'s
 `ort = "2.0.0-rc.13"` already resolves to rc.15, but `laya-onnx` doesn't compile against it:
