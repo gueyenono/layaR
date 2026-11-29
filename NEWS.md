@@ -1,5 +1,14 @@
 # layaR (development version)
 
+* layaR now uses laya-onnx 0.5.6 (laya v0.5.6), which runs on ort 2.0.0-rc.15.
+  A failed ONNX Runtime load (a wrong path, a library that isn't ONNX Runtime,
+  or a version older than 1.27) no longer breaks the session: point
+  `options(layaR.onnxruntime =)` at a working library and try again, without
+  restarting R. Thanks to @chetanxrathore for the upstream fix
+  (NandhaKishorM/laya#1527).
+* Building from source now needs rustc 1.92 or newer (previously 1.88), the
+  minimum of laya-onnx 0.5.6 and ort 2.0.0-rc.15.
+
 # layaR 0.2.2
 
 * rlang is now a declared dependency. cli needs it for layaR's messages and

@@ -45,11 +45,9 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
 - **Open items:**
   - Public announcement (LinkedIn): nothing blocks it since 0.2.2.
   - Linux arm64 is untested.
-  - Upstream laya#1527, moving `laya-onnx` to ort rc.15: fixed by laya PR #1539 (chetanxrathore,
-    commit `1786354`), open and awaiting the maintainer's review. layaR's draft PR #26
-    (`test-ort-rc15`, do not merge) pins that commit, keeps the `Environment` in `runtime.rs`
-    and drops the pre-check and `POISONED`. It passed full parity on Linux, macOS and Windows
-    (2026-11-24). Once upstream tags the fix, repin to the tag in a real PR (see U6 below).
+  - Upstream laya#1527, moving `laya-onnx` to ort rc.15: done. laya PR #1539 (chetanxrathore)
+    was merged and shipped in laya v0.5.6 (2026-11-27). Branch `ort-rc15` repins layaR to v0.5.6
+    (replacing draft PR #26) and needs `model-tests.yaml` on Windows and macOS before merging.
   - CRAN (next item).
 - **CRAN:** not submitted. The blocker (ORT downloaded at build time) is gone. What's left is
   plan §9.4 "Other CRAN checklist items" and Phase 7: vendoring (`rextendr::vendor_pkgs()`),
@@ -90,7 +88,7 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
 
 ## Build and test
 
-- Since 0.2.0, building needs only Rust (rustc >= 1.88): no OpenSSL and no network beyond
+- Since 0.2.0, building needs only Rust (rustc >= 1.92 since laya v0.5.6; 1.88 before): no OpenSSL and no network beyond
   fetching crates.
 - Install: `R CMD INSTALL .`. The release build with LTO takes a few minutes; `src/rust/target`
   is git-ignored and can grow to several GB.
@@ -123,20 +121,19 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
   - `connect()` calls `ensure_runtime()` before the first engine. Interactive sessions get a
     prompt; others get `laya_error_runtime_not_found`.
 - **Pins that must move together:**
-  - the `ort` crate version (`=2.0.0-rc.13`, `default-features = false`,
+  - the `ort` crate version (`=2.0.0-rc.15`, the same as `laya-onnx`'s, `default-features = false`,
     `features = ['load-dynamic']`) in `src/rust/Cargo.toml`;
   - `ort_version`, `ort_min_version`, `ort_nupkg_sha512` and `ort_nupkg_size_mb` in
     `R/runtime.R`;
   - `ORT_VERSION` in `lib.rs`.
 
-  rc.13 with api-27 requires ORT >= 1.27. Newer ORT versions load fine; older ones are refused.
+  rc.15 with api-27 requires ORT >= 1.27. Newer ORT versions load fine; older ones are refused.
 - **One load per process:** ORT loads once per R session and can't be swapped; restart R to
-  change it.
-- **ort rc.13 bug:** a failed load permanently breaks later loads in that process
-  (uninitialized `OnceLock`). `runtime.rs` therefore checks the library itself first (opens,
-  `OrtGetApiBase`, version) and sets `POISONED` if `ort` still fails. ort rc.15 fixed this
-  (commit 0381990), but laya v0.5.1 uses rc.13. If laya moves to rc.15+, the pre-check can stay
-  but the comment should be updated.
+  change it. A *failed* load can be retried in the same session (ort rc.15; rc.13 couldn't,
+  which is why layaR up to 0.2.2 had a pre-check and a `POISONED` flag).
+- **One environment per process:** `runtime.rs` builds the `Environment` with
+  `init_from(path)?.build()?`, keeps it in a static, and passes a clone to every engine through
+  `LayaOptions::environment` (laya v0.5.6, laya PR #1539).
 - **Threads:** with Microsoft's ORT build, more intra-op threads than physical cores is slow.
   On a 4-core/8-thread i7-4790K (2026-11-22), 0.2.0 and 0.1.1 (ORT linked in) took the same time
   at 2 and 4 threads and at the default (one per physical core). At 8 threads 0.2.0 was about 45%
@@ -148,11 +145,9 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
 
 ## Upstream pins
 
-- `laya-onnx` is pinned to tag **v0.5.1** (commit `090c540`), with `default-features = false`
-  and `features = ['load-dynamic']`.
-  - laya v0.5.2 (2026-11-21) changed only Python code, docs and tests, nothing under
-    `laya-rust/`, so the pin stays at v0.5.1 (checked 2026-11-22). Before bumping, check whether
-    the new tag touches `laya-rust/`:
+- `laya-onnx` is pinned to tag **v0.5.6** (commit `309f865`), with `default-features = false`
+  and `features = ['load-dynamic']`. It needs Rust 1.92 and uses `ort` `=2.0.0-rc.15`.
+  - Before bumping, check whether the new tag touches `laya-rust/`:
     `gh api repos/NandhaKishorM/laya/compare/<old>...<new> -q '.files[].filename'`.
   - Its `download` feature stays off: models are downloaded from R.
   - Keep `LAYA_ONNX_REV` in `src/rust/src/lib.rs` in sync.
@@ -166,13 +161,8 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
     own re-host instead: https://huggingface.co/gueyenono/laya-onnx (unchanged Apache-2.0
     weights).
   - U2, `load-dynamic` (laya#1505): done.
-  - U6, move `laya-onnx` to ort rc.15 (laya#1527, filed 2026-11-22): laya PR #1539 open;
-    layaR's draft PR #26 already has the changes below. When it lands:
-    1. bump `ort` to the same version (`=2.0.0-rc.15` or later) in `src/rust/Cargo.toml`;
-    2. adapt `runtime.rs` (`init_from(path)?.build()?` returns the environment) and pass the
-       environment to `laya-onnx` however upstream exposes it;
-    3. raise the Rust minimum to 1.92 (`DESCRIPTION`, `rust-version`, README);
-    4. update the "ort rc.13 bug" note in the ONNX Runtime section.
+  - U6, move `laya-onnx` to ort rc.15 (laya#1527): done in laya v0.5.6 (laya PR #1539, merged
+    and the issue closed 2026-11-27). layaR repins to v0.5.6 in branch `ort-rc15`.
   - U3–U5: not filed.
 
 ## CI (.github/workflows)
