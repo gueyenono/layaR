@@ -14,7 +14,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/gueyenono/layaR/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/gueyenono/layaR/blob/v0.3.0/DESCRIPTION)
 
 Ghislain G (2026). *layaR: Local Laya Decision Models via Rust*. R
 package version 0.3.0, <https://gueyenono.github.io/layaR/>.
