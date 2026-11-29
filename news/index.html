@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">layaR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,9 +37,14 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/gueyenono/layaR/blob/v0.2.2/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/gueyenono/layaR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="layar-030">layaR 0.3.0<a class="anchor" aria-label="anchor" href="#layar-030"></a></h2>
+<ul><li>layaR now uses laya-onnx 0.5.6 (laya v0.5.6), which runs on ort 2.0.0-rc.15. A failed ONNX Runtime load (a wrong path, a library that isn’t ONNX Runtime, or a version older than 1.27) no longer breaks the session: point <code>options(layaR.onnxruntime =)</code> at a working library and try again, without restarting R. Thanks to <a href="https://github.com/chetanxrathore" class="external-link">@chetanxrathore</a> for the upstream fix (NandhaKishorM/laya#1527).</li>
+<li>Building from source now needs rustc 1.92 or newer (previously 1.88), the minimum of laya-onnx 0.5.6 and ort 2.0.0-rc.15.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="layar-022">layaR 0.2.2<a class="anchor" aria-label="anchor" href="#layar-022"></a></h2>
 <ul><li>rlang is now a declared dependency. cli needs it for layaR’s messages and errors, but only suggests it, so on a fresh R installation without rlang <code><a href="../reference/laya_download_model.html">laya_download_model()</a></code> and every layaR error failed with “there is no package called ‘rlang’”.</li>
