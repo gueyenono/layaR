@@ -290,6 +290,13 @@ License:     MIT OR Apache-2.0
 
 -------------------------------------------------------------
 
+Name:        getrandom
+Repository:  https://github.com/rust-random/getrandom
+Authors:     The Rand Project Developers
+License:     MIT OR Apache-2.0
+
+-------------------------------------------------------------
+
 Name:        hashbrown
 Repository:  https://github.com/rust-lang/hashbrown
 Authors:     
@@ -563,6 +570,13 @@ License:     MIT OR Apache-2.0 OR LGPL-2.1-or-later
 
 -------------------------------------------------------------
 
+Name:        r-efi
+Repository:  https://github.com/r-efi/r-efi
+Authors:     
+License:     MIT OR Apache-2.0 OR LGPL-2.1-or-later
+
+-------------------------------------------------------------
+
 Name:        rand
 Repository:  https://github.com/rust-random/rand
 Authors:     The Rand Project Developers, The Rust Project Developers
@@ -704,7 +718,7 @@ License:     MIT
 -------------------------------------------------------------
 
 Name:        smallvec
-Repository:  https://github.com/servo/rust-smallvec
+Repository:  https://github.com/smallvec/smallvec
 Authors:     The Servo Project Developers
 License:     MIT OR Apache-2.0
 
@@ -906,13 +920,6 @@ License:     MIT OR Apache-2.0
 
 -------------------------------------------------------------
 
-Name:        windows-sys
-Repository:  https://github.com/microsoft/windows-rs
-Authors:     
-License:     MIT OR Apache-2.0
-
--------------------------------------------------------------
-
 Name:        wit-bindgen
 Repository:  https://github.com/bytecodealliance/wit-bindgen
 Authors:     Alex Crichton
@@ -940,7 +947,6 @@ Authors:     David Tolnay
 License:     MIT
 
 -------------------------------------------------------------
-
 ONNX Runtime (Microsoft Corporation, MIT license,
 https://onnxruntime.ai) is not part of this package or its binary. The
 `ort` crate loads it at runtime; laya_install_runtime() downloads
