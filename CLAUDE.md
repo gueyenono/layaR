@@ -13,10 +13,11 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
 
 ## State (2026-11-29)
 
-- **Latest release: v0.2.2** (2026-11-25, merge commit `eac116a` of PR #29). `main` is at
-  `0.2.2.9000` and, since PR #31 (2026-11-29), uses laya-onnx v0.5.6 on ort rc.15, which needs
-  Rust 1.92 (see "Upstream pins"); `NEWS.md`'s development section has both entries. A release
-  from here would be 0.2.3 or 0.3.0. 0.2.2 fixes one bug: rlang
+- **Latest release: v0.3.0** (2026-11-29, merge commit `1966713` of PR #33). `main` is at
+  `0.3.0.9000`; `NEWS.md`'s development section is still empty. 0.3.0 moves to laya-onnx
+  v0.5.6 on ort rc.15 (PR #31, laya#1527): a failed ONNX Runtime load can be retried without
+  restarting R, and building needs Rust 1.92 (see "Upstream pins").
+- 0.2.2 (2026-11-25) fixes one bug: rlang
   wasn't declared (PR #28). cli's `cli_abort()`/`cli_warn()`/`cli_inform()` need it but cli
   only suggests it, so on a fresh R `laya_download_model()` and every layaR error failed with
   "there is no package called 'rlang'". The new `install-check.yaml` (PR #27) found it, and
@@ -38,16 +39,17 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
   | Windows arm64, wasm | Not supported. |
 
 - **r-universe:** builds only GitHub *releases* (registry `gueyenono/gueyenono.r-universe.dev`,
-  `"branch": "*release"`), not `main`; it picks up a release in about 50 minutes (0.2.0 and 0.2.2 both did). 0.2.2 built
-  (2026-11-25) for all 13 targets: Linux (x86_64, arm64), macOS (arm64, x86_64) and Windows
+  `"branch": "*release"`), not `main`; it picks up a release in 20 to 50 minutes (0.2.0 and 0.2.2 took about 50, 0.3.0 about 20). 0.3.0 built
+  (2026-11-29) for all 13 targets: Linux (x86_64, arm64), macOS (arm64, x86_64) and Windows
   (x86_64, arm64), R 4.5 to 4.7; only wasm fails. Windows arm64 and Intel Mac binaries build,
   but have no ORT download. Installing the binary and predicting is verified on Windows and
-  macOS (`install-check.yaml`, 2026-11-25) and on Linux (earlier, by hand). Status:
+  macOS (`install-check.yaml`, for 0.2.2 on 2026-11-25 and 0.3.0 on 2026-11-29) and on Linux
+  (earlier, by hand). Status:
   https://gueyenono.r-universe.dev/api/packages/layaR
 - **Open items:**
-  - Public announcement (LinkedIn): nothing blocks it since 0.2.2.
+  - Public announcement (LinkedIn): nothing blocks it.
   - Linux arm64 is untested.
-  - Release the move to laya v0.5.6 / ort rc.15 (PR #31, merged 2026-11-29).
+  - Update the Nix-installed layaR (`layaR_gh`, still at v0.2.0) to v0.3.0; see `CLAUDE.local.md`.
   - CRAN (next item).
 - **CRAN:** not submitted. The blocker (ORT downloaded at build time) is gone. What's left is
   plan §9.4 "Other CRAN checklist items" and Phase 7: vendoring (`rextendr::vendor_pkgs()`),
@@ -228,7 +230,7 @@ and `laya-onnx` runs the models with ONNX Runtime (ORT). No Python is needed at 
   Then re-add the hand-written tail: ORT is not included, and the test fixtures are Apache-2.0
   from Convai Innovations.
 
-## Releasing (the pattern used for 0.1.1, 0.2.0, 0.2.1 and 0.2.2)
+## Releasing (the pattern used for 0.1.1, 0.2.0, 0.2.1, 0.2.2 and 0.3.0)
 
 1. Merge feature PRs into `main` with merge commits (`gh pr merge N --merge`).
 2. Open a branch `release-X.Y.Z` and a PR "Release X.Y.Z". It only changes `Version:` in
