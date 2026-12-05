@@ -2,6 +2,8 @@
 
 ## layaR (development version)
 
+## layaR 0.3.0
+
 - layaR now uses laya-onnx 0.5.6 (laya v0.5.6), which runs on ort
   2.0.0-rc.15. A failed ONNX Runtime load (a wrong path, a library that
   isn’t ONNX Runtime, or a version older than 1.27) no longer breaks the
