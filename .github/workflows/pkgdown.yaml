@@ -40,10 +40,9 @@ jobs:
           extra-packages: any::pkgdown, local::.
           needs: website
 
-      # pkgdown renders every top-level .md file into a page, ignoring
-      # .Rbuildignore. CLAUDE.md is development notes, not documentation.
+      # pkgdown renders top-level .md files independently of .Rbuildignore.
       - name: Keep development notes off the site
-        run: rm -f CLAUDE.md
+        run: rm -f AGENTS.md CLAUDE.md
 
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
